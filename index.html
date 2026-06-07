@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酒店满意度调查 - 云景大酒店</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        .star {
+            font-size: 24px;
+            color: #ffd700;
+        }
+
+        .survey-form {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #2a5298;
+        }
+
+        .section h3 {
+            color: #2a5298;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .rating-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .rating-option {
+            flex: 1;
+        }
+
+        .rating-option input[type="radio"] {
+            display: none;
+        }
+
+        .rating-option label {
+            display: block;
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .rating-option input[type="radio"]:checked + label {
+            background: #2a5298;
+            color: white;
+            border-color: #2a5298;
+        }
+
+        .rating-option label:hover {
+            background: #e8edf5;
+        }
+
+        .rating-option input[type="radio"]:checked + label:hover {
+            background: #1e3c72;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #28a745;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .success-message h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .survey-form {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .rating-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏨 云景大酒店</h1>
+            <p>宾客满意度调查</p>
+            <div class="star-rating">
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+            </div>
+            <p style="margin-top: 10px;">感谢您选择入住，期待您的宝贵意见</p>
+        </div>
+
+        <form id="surveyForm" class="survey-form">
+            <!-- 基本信息 -->
+            <div class="section">
+                <h3>📋 基本信息</h3>
+                
+                <div class="form-group">
+                    <label for="guestName">姓名 *</label>
+                    <input type="text" id="guestName" name="guestName" required 
+                           placeholder="请输入您的姓名">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">电子邮箱 *</label>
+                    <input type="email" id="email" name="email" required 
+                           placeholder="example@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">联系电话</label>
+                    <input type="text" id="phone" name="phone" 
+                           placeholder="请输入联系电话">
+                </div>
+
+                <div class="form-group">
+                    <label for="checkInDate">入住日期 *</label>
+                    <input type="date" id="checkInDate" name="checkInDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="roomType">房间类型 *</label>
+                    <select id="roomType" name="roomType" required>
+                        <option value="">请选择房间类型</option>
+                        <option value="标准间">标准间</option>
+                        <option value="豪华间">豪华间</option>
+                        <option value="行政套房">行政套房</option>
+                        <option value="总统套房">总统套房</option>
+                        <option value="家庭套房">家庭套房</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 整体满意度 -->
+            <div class="section">
+                <h3>⭐ 整体满意度评价</h3>
+                
+                <div class="form-group">
+                    <label>整体入住体验 *</label>
+                    <div class="rating-group" id="overallSatisfaction">
+                        <div class="rating-option">
+                            <input type="radio" id="overall1" name="overallSatisfaction" value="1" required>
+                            <label for="overall1">1<br>很不满意</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="overall2" name="overallSatisfaction" value="2">
+                            <label for="overall2">2<br>不满意</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="overall3" name="overallSatisfaction" value="3">
+                            <label for="overall3">3<br>一般</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="overall4" name="overallSatisfaction" value="4">
+                            <label for="overall4">4<br>满意</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="overall5" name="overallSatisfaction" value="5">
+                            <label for="overall5">5<br>非常满意</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 各项服务评价 -->
+            <div class="section">
+                <h3>🛎️ 服务评价</h3>
+                
+                <div class="form-group">
+                    <label>前台接待服务 *</label>
+                    <div class="rating-group">
+                        <div class="rating-option">
+                            <input type="radio" id="reception1" name="receptionService" value="1" required>
+                            <label for="reception1">1</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="reception2" name="receptionService" value="2">
+                            <label for="reception2">2</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="reception3" name="receptionService" value="3">
+                            <label for="reception3">3</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="reception4" name="receptionService" value="4">
+                            <label for="reception4">4</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="reception5" name="receptionService" value="5">
+                            <label for="reception5">5</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>客房清洁卫生 *</label>
+                    <div class="rating-group">
+                        <div class="rating-option">
+                            <input type="radio" id="cleanliness1" name="cleanliness" value="1" required>
+                            <label for="cleanliness1">1</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="cleanliness2" name="cleanliness" value="2">
+                            <label for="cleanliness2">2</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="cleanliness3" name="cleanliness" value="3">
+                            <label for="cleanliness3">3</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="cleanliness4" name="cleanliness" value="4">
+                            <label for="cleanliness4">4</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="cleanliness5" name="cleanliness" value="5">
+                            <label for="cleanliness5">5</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>餐饮服务 *</label>
+                    <div class="rating-group">
+                        <div class="rating-option">
+                            <input type="radio" id="dining1" name="diningService" value="1" required>
+                            <label for="dining1">1</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="dining2" name="diningService" value="2">
+                            <label for="dining2">2</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="dining3" name="diningService" value="3">
+                            <label for="dining3">3</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="dining4" name="diningService" value="4">
+                            <label for="dining4">4</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="dining5" name="diningService" value="5">
+                            <label for="dining5">5</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>设施设备 *</label>
+                    <div class="rating-group">
+                        <div class="rating-option">
+                            <input type="radio" id="facilities1" name="facilities" value="1" required>
+                            <label for="facilities1">1</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="facilities2" name="facilities" value="2">
+                            <label for="facilities2">2</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="facilities3" name="facilities" value="3">
+                            <label for="facilities3">3</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="facilities4" name="facilities" value="4">
+                            <label for="facilities4">4</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="facilities5" name="facilities" value="5">
+                            <label for="facilities5">5</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>性价比 *</label>
+                    <div class="rating-group">
+                        <div class="rating-option">
+                            <input type="radio" id="value1" name="valueForMoney" value="1" required>
+                            <label for="value1">1</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="value2" name="valueForMoney" value="2">
+                            <label for="value2">2</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="value3" name="valueForMoney" value="3">
+                            <label for="value3">3</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="value4" name="valueForMoney" value="4">
+                            <label for="value4">4</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="value5" name="valueForMoney" value="5">
+                            <label for="value5">5</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 特色服务 -->
+            <div class="section">
+                <h3>🎯 您使用了哪些服务？</h3>
+                <div class="checkbox-group">
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="spa" name="servicesUsed" value="SPA">
+                        <label for="spa">SPA</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="gym" name="servicesUsed" value="健身房">
+                        <label for="gym">健身房</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="pool" name="servicesUsed" value="游泳池">
+                        <label for="pool">游泳池</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="restaurant" name="servicesUsed" value="餐厅">
+                        <label for="restaurant">餐厅</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="roomService" name="servicesUsed" value="客房送餐">
+                        <label for="roomService">客房送餐</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="laundry" name="servicesUsed" value="洗衣服务">
+                        <label for="laundry">洗衣服务</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="concierge" name="servicesUsed" value="礼宾服务">
+                        <label for="concierge">礼宾服务</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="airport" name="servicesUsed" value="机场接送">
+                        <label for="airport">机场接送</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 推荐意愿 -->
+            <div class="section">
+                <h3>💝 推荐意愿</h3>
+                
+                <div class="form-group">
+                    <label>您是否愿意向他人推荐我们酒店？ *</label>
+                    <div class="rating-group">
+                        <div class="rating-option">
+                            <input type="radio" id="recommend1" name="recommendation" value="1" required>
+                            <label for="recommend1">1<br>绝不推荐</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="recommend2" name="recommendation" value="2">
+                            <label for="recommend2">2</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="recommend3" name="recommendation" value="3">
+                            <label for="recommend3">3</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="recommend4" name="recommendation" value="4">
+                            <label for="recommend4">4</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="recommend5" name="recommendation" value="5">
+                            <label for="recommend5">5<br>极力推荐</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 建议和意见 -->
+            <div class="section">
+                <h3>💬 您的建议和意见</h3>
+                
+                <div class="form-group">
+                    <label for="positiveFeedback">令您满意的方面</label>
+                    <textarea id="positiveFeedback" name="positiveFeedback" rows="3" 
+                              placeholder="请分享您的满意体验..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="improvementFeedback">需要改进的方面</label>
+                    <textarea id="improvementFeedback" name="improvementFeedback" rows="3" 
+                              placeholder="请提出宝贵的改进建议..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="additionalComments">其他意见</label>
+                    <textarea id="additionalComments" name="additionalComments" rows="3" 
+                              placeholder="您还有其他想说的吗？"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                📝 提交调查问卷
+            </button>
+        </form>
+
+        <div class="success-message" id="successMessage">
+            <h2>✅ 提交成功！</h2>
+            <p>感谢您的宝贵意见！</p>
+            <p>我们将认真对待每一位客人的反馈</p>
+            <p style="font-size: 2em; margin-top: 20px;">🎉</p>
+        </div>
+    </div>
+
+    <script>
+        // Google Forms 提交处理
+        class HotelSurveySystem {
+            constructor() {
+                // Google Forms 的提交URL（需要替换为您的实际URL）
+                this.googleFormUrl = 'https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse';
+                
+                // 字段映射：HTML字段名 -> Google Forms entry ID
+                this.fieldMapping = {
+                    'guestName': 'entry.123456789',        // 替换为实际的entry ID
+                    'email': 'entry.234567890',
+                    'phone': 'entry.345678901',
+                    'checkInDate': 'entry.456789012',
+                    'roomType': 'entry.567890123',
+                    'overallSatisfaction': 'entry.678901234',
+                    'receptionService': 'entry.789012345',
+                    'cleanliness': 'entry.890123456',
+                    'diningService': 'entry.901234567',
+                    'facilities': 'entry.012345678',
+                    'valueForMoney': 'entry.123456780',
+                    'servicesUsed': 'entry.234567801',
+                    'recommendation': 'entry.345678012',
+                    'positiveFeedback': 'entry.456780123',
+                    'improvementFeedback': 'entry.567801234',
+                    'additionalComments': 'entry.678012345'
+                };
+
+                this.init();
+            }
+
+            init() {
+                this.form = document.getElementById('surveyForm');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.successMessage = document.getElementById('successMessage');
+                
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+                this.setMinCheckInDate();
+                this.addFormValidation();
+            }
+
+            setMinCheckInDate() {
+                const dateInput = document.getElementById('checkInDate');
+                const today = new Date();
+                const maxDate = new Date();
+                maxDate.setFullYear(today.getFullYear() + 1);
+                
+                dateInput.min = today.toISOString().split('T')[0];
+                dateInput.max = maxDate.toISOString().split('T')[0];
+            }
+
+            addFormValidation() {
+                const inputs = this.form.querySelectorAll('input[required], select[required], textarea[required]');
+                inputs.forEach(input => {
+                    input.addEventListener('invalid', (e) => {
+                        e.preventDefault();
+                        input.classList.add('error');
+                    });
+                    
+                    input.addEventListener('input', () => {
+                        input.classList.remove('error');
+                    });
+                });
+            }
+
+            collectServicesUsed() {
+                const checkboxes = document.querySelectorAll('input[name="servicesUsed"]:checked');
+                const services = Array.from(checkboxes).map(cb => cb.value);
+                return services.join(', ');
+            }
+
+            async handleSubmit(e) {
+                e.preventDefault();
+                
+                if (!this.validateForm()) {
+                    return;
+                }
+
+                this.submitBtn.disabled = true;
+                this.submitBtn.textContent = '提交中...';
+
+                try {
+                    const formData = this.collectFormData();
+                    
+                    // 方法1：直接使用Google Forms提交
+                    // await this.submitToGoogleForms(formData);
+                    
+                    // 方法2：使用模拟API（用于测试）
+                    await this.simulateSubmission(formData);
+                    
+                    this.showSuccess();
+                } catch (error) {
+                    console.error('提交失败:', error);
+                    alert('提交失败，请稍后重试。错误信息：' + error.message);
+                } finally {
+                    this.submitBtn.disabled = false;
+                    this.submitBtn.textContent = '📝 提交调查问卷';
+                }
+            }
+
+            collectFormData() {
+                const formData = new FormData();
+                const servicesUsed = this.collectServicesUsed();
+                
+                // 收集所有表单数据
+                for (const [htmlField, googleEntry] of Object.entries(this.fieldMapping)) {
+                    let value;
+                    
+                    if (htmlField === 'servicesUsed') {
+                        value = servicesUsed;
+                    } else {
+                        const element = document.querySelector(`[name="${htmlField}"]`);
+                        if (element) {
+                            if (element.type === 'radio') {
+                                const selected = document.querySelector(`[name="${htmlField}"]:checked`);
+                                value = selected ? selected.value : '';
+                            } else {
+                                value = element.value;
+                            }
+                        }
+                    }
+                    
+                    if (value) {
+                        formData.append(googleEntry, value);
+                    }
+                }
+                
+                return formData;
+            }
+
+            async submitToGoogleForms(formData) {
+                // 使用fetch API提交到Google Forms
+                // 注意：由于CORS限制，可能需要使用代理服务器
+                const response = await fetch(this.googleFormUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',  // Google Forms需要no-cors模式
+                    body: formData
+                });
+                
+                return response;
+            }
+
+            async simulateSubmission(formData) {
+                // 模拟提交（用于开发测试）
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        console.log('模拟提交的数据:', Object.fromEntries(formData));
+                        resolve({ success: true });
+                    }, 1500);
+                });
+            }
+
+            validateForm() {
+                const requiredFields = this.form.querySelectorAll('[required]');
+                let isValid = true;
+                
+                requiredFields.forEach(field => {
+                    if (field.type === 'radio') {
+                        const name = field.name;
+                        const checked = document.querySelector(`[name="${name}"]:checked`);
+                        if (!checked) {
+                            isValid = false;
+                            const group = field.closest('.rating-group');
+                            if (group) {
+                                group.style.border = '2px solid #dc3545';
+                                setTimeout(() => {
+                                    group.style.border = 'none';
+                                }, 3000);
+                            }
+                        }
+                    } else if (!field.value.trim()) {
+                        isValid = false;
+                        field.style.borderColor = '#dc3545';
+                        setTimeout(() => {
+                            field.style.borderColor = '#e0e0e0';
+                        }, 3000);
+                    }
+                });
+                
+                if (!isValid) {
+                    alert('请填写所有必填项！');
+                }
+                
+                return isValid;
+            }
+
+            showSuccess() {
+                this.form.style.display = 'none';
+                this.successMessage.classList.add('show');
+                
+                // 滚动到顶部
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // 初始化系统
+        document.addEventListener('DOMContentLoaded', () => {
+            new HotelSurveySystem();
+        });
+    </script>
+</body>
+</html>
